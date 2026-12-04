@@ -1,0 +1,77 @@
+name: Selenium Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run Selenium Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: 21
+          distribution: eclipse-temurin
+          cache: maven
+
+      - name: Display Java version
+        run: java -version
+
+      - name: Display Maven version
+        run: mvn --version
+
+      - name: Display Chrome version
+        run: google-chrome --version
+
+      - name: Display ChromeDriver version
+        run: chromedriver --version || echo "ChromeDriver not in PATH (will be managed by Selenium Manager)"
+
+      - name: Run Selenium tests
+        run: mvn --batch-mode --no-transfer-progress clean test
+        env:
+          CI: "true"
+
+      - name: Generate HTML report
+        if: always()
+        run: mvn --batch-mode surefire-report:report -DskipTests
+
+      - name: Upload test artifacts (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test Reports and Screenshots
+          path: |
+            target/surefire-reports/
+            target/screenshots/
+            target/site/surefire-report.html
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Test Summary
+        if: always()
+        run: |
+          echo "=== Test Execution Summary ==="
+          echo "Test reports location: target/surefire-reports/"
+          echo "HTML Report: target/site/surefire-report.html"
+          echo "Screenshots: target/screenshots/"
+          echo ""
+          echo "To view reports:"
+          echo "1. Download the 'Test Reports and Screenshots' artifact"
+          echo "2. Open: target/site/surefire-report.html in a web browser"
+          echo "3. View screenshots in: target/screenshots/"
+
