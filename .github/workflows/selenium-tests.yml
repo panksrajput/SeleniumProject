@@ -73,5 +73,5 @@ jobs:
           echo "To view reports:"
           echo "1. Download the 'Test Reports and Screenshots' artifact"
           echo "2. Open: target/site/surefire-report.html in a web browser"
-          echo "3. View screenshots in: target/screenshots/"
+          echo "3. View screenshots in : target/screenshots/"
 
